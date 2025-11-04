@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}Formulários{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/formularios.css') }}">
+{% endblock %}
+
+{% block content %}
+<h2>Formulários</h2>
+
+<div id="inicio-container">
+    <button class="btn btn-primary btn-lg" onclick="iniciarFormulario()">Iniciar Formulário</button>
+</div>
+
+<form id="formulario-audiencia" method="POST" action="/formularios" class="mt-4" style="display:none;" onsubmit="return validarFormulario()">
+
+    <!-- DADOS INICIAIS -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Dados Iniciais</h5>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Seguradora:</label>
+                    <select class="form-select" id="seguradora" name="seguradora" required>
+                        <option value="">Selecione</option>
+                        <option value="ITAÚ SEGUROS DE AUTO E RESIDÊNCIA S/A">ITAÚ SEGUROS DE AUTO E RESIDÊNCIA S/A</option>
+                        <option value="PORTO SEGURO COMPANHIA DE SEGUROS GERAIS S/A">PORTO SEGURO COMPANHIA DE SEGUROS GERAIS S/A</option>
+                        <option value="ALLIANZ SEGUROS">ALLIANZ SEGUROS</option>
+                        <option value="ARVAL BRASIL LTDA">ARVAL BRASIL LTDA</option>
+                        <option value="AZUL COMPANHIA DE SEGUROS GERAIS">AZUL COMPANHIA DE SEGUROS GERAIS</option>
+                        <option value="HDI GLOBAL SEGUROS">HDI GLOBAL SEGUROS</option>
+                        <option value="HDI SEGUROS">HDI SEGUROS</option>
+                        <option value="HDI SEGUROS DO BRASIL">HDI SEGUROS DO BRASIL</option>
+                        <option value="KOVI TECNOLOGIA">KOVI TECNOLOGIA</option>
+                        <option value="MAPFRE SEGUROS GERAIS">MAPFRE SEGUROS GERAIS</option>
+                        <option value="MITSUI SUMITOMO SEGUROS">MITSUI SUMITOMO SEGUROS</option>
+                        <option value="NOBRE SEGURADORA DO BRASIL">NOBRE SEGURADORA DO BRASIL</option>
+                        <option value="SANCOR SEGUROS DO BRASIL">SANCOR SEGUROS DO BRASIL</option>
+                        <option value="SANTANDER AUTO">SANTANDER AUTO</option>
+                        <option value="SOMPO SEGUROS">SOMPO SEGUROS</option>
+                        <option value="TOKIO MARINE SEGURADORA">TOKIO MARINE SEGURADORA</option>
+                        <option value="XS3 SEGUROS">XS3 SEGUROS</option>
+                        <option value="ZURICH MINAS BRASIL SEGUROS">ZURICH MINAS BRASIL SEGUROS</option>
+                        <option value="YELUM SEGURADORA">YELUM SEGURADORA</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Número do Processo:</label>
+                    <input type="text" class="form-control" id="numero_processo" name="numero_processo" required>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DADOS DA AUDIÊNCIA -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Dados da Audiência</h5>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Equipe:</label>
+                    <select class="form-select" id="equipe" name="equipe" onchange="atualizarAdvogados()" required>
+                        <option value="">Selecione</option>
+                        <option value="autos">EQUIPE AUTOS</option>
+                        <option value="danos">EQUIPE DANOS ELÉTRICOS</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Advogado Responsável:</label>
+                    <select class="form-select" id="advogado" name="advogado" required>
+                        <option value="">Selecione a equipe primeiro</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Data da Audiência:</label>
+                    <input type="date" class="form-control" id="data" name="data" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Horário da Audiência:</label>
+                    <input type="time" class="form-control" id="hora" name="hora" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Modalidade da Audiência:</label>
+                <select class="form-select" id="modalidade" name="modalidade" required onchange="mostrarCamposModalidade()">
+                    <option value="">Selecione</option>
+                    <option value="Presencial">Presencial</option>
+                    <option value="Virtual">Virtual</option>
+                </select>
+            </div>
+
+            <!-- NOVO CAMPO RÉU -->
+            <div class="mb-3">
+                <label class="form-label">Réu:</label>
+                <input type="text" class="form-control" id="reu" name="reu" required>
+            </div>
+
+            <div id="campo-presencial" class="mb-3" style="display:none;">
+                <label class="form-label">Trecho do despacho / Local de comparecimento:</label>
+                <textarea class="form-control" id="local_presencial" name="local_presencial"></textarea>
+            </div>
+
+            <div id="campo-virtual" class="mb-3" style="display:none;">
+                <label class="form-label">Link da audiência ou previsão de envio:</label>
+                <textarea class="form-control" id="link_virtual" name="link_virtual"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- DADOS DA TESTEMUNHA -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Dados da Testemunha</h5>
+<!-- NOVO CAMPO: SEXO / TRATAMENTO -->
+<div class="mb-3">
+    <label class="form-label d-block">Tratamento:</label>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="sexo" id="sexoM" value="M" required>
+        <label class="form-check-label" for="sexoM">Masculino (Sr.)</label>
+    </div>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="sexo" id="sexoF" value="F" required>
+        <label class="form-check-label" for="sexoF">Feminino (Sra.)</label>
+    </div>
+    <small class="text-danger" id="erro-sexo"></small>
+</div>
+
+            <div class="mb-3">
+                <label class="form-label">Nome completo:</label>
+                <input type="text" class="form-control" id="nome" name="nome" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">CPF:</label>
+                <input type="text" class="form-control" id="cpf" name="cpf" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Telefones:</label>
+                <input type="text" class="form-control" id="telefones" name="telefones">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">CEP:</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="cep" name="cep">
+                    <button class="btn btn-secondary" type="button" onclick="buscarEndereco()">Buscar</button>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Rua:</label>
+                    <input type="text" class="form-control" id="logradouro" name="logradouro" readonly>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Número:</label>
+                    <input type="text" class="form-control" id="numero" name="numero">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Bairro:</label>
+                    <input type="text" class="form-control" id="bairro" name="bairro" readonly>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Complemento:</label>
+                    <input type="text" class="form-control" id="complemento" name="complemento">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Cidade:</label>
+                    <input type="text" class="form-control" id="cidade" name="cidade" readonly>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">UF:</label>
+                    <input type="text" class="form-control" id="uf" name="uf" readonly>
+                </div>
+            </div>
+
+            <div class="mb-3 mt-4">
+                <label class="form-label">Dinâmica:</label>
+                <textarea class="form-control" id="dinamica" name="dinamica" rows="4"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-success">Salvar Formulário</button>
+        </div>
+    </div>
+</form>
+
+<!-- JS do formulário -->
+<script src="{{ url_for('static', filename='js/formulario.js') }}"></script>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} mt-4">{{ message }}</div>
+    {% endfor %}
+    {% if session.ultimo_id %}
+      <a href="{{ url_for('gerar_carta_intimacao', id_audiencia=session.ultimo_id) }}" class="btn btn-primary mt-2">
+        📄 Baixar Carta de Intimação
+      </a>
+    {% endif %}
+  {% endif %}
+{% endwith %}
+
+{% endblock %}

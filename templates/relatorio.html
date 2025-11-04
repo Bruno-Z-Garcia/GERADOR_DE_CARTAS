@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Relatório{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/relatorio.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div id="tela-senha" class="text-center">
+        <h3>Acesso Restrito</h3>
+        <p>Digite a senha para visualizar os relatórios:</p>
+        <input type="password" id="senha-relatorio" class="form-control mb-2" placeholder="Senha">
+        <button class="btn btn-primary" onclick="autenticarRelatorio()">Entrar</button>
+        <small id="erro-senha" class="text-danger"></small>
+    </div>
+
+    <div id="conteudo-relatorio" style="display: none;">
+        <h2>Relatório</h2>
+
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <label>Equipe:</label>
+                <select id="filtro-equipe" class="form-select" onchange="atualizarAdvogadosFiltro()">
+                    <option value="">Todas</option>
+                    <option value="autos">EQUIPE AUTOS</option>
+                    <option value="danos">EQUIPE DANOS ELÉTRICOS</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Advogado:</label>
+                <select id="filtro-advogado" class="form-select">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Data Início:</label>
+                <input type="date" id="filtro-inicio" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <label>Data Fim:</label>
+                <input type="date" id="filtro-fim" class="form-control">
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <button class="btn btn-success" onclick="carregarRelatorio()">Aplicar Filtros</button>
+        </div>
+
+        <h5>Total de audiências: <span id="total-audiencias">0</span></h5>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped" id="tabela-relatorio">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Data</th>
+                        <th>Equipe</th>
+                        <th>Advogado</th>
+                        <th>Testemunha</th>
+                        <th>Sexo</th>
+                        <th>Modalidade</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div id="detalhes-formulario" style="display: none;" class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title">Detalhes da Audiência</h5>
+                <pre id="formulario-detalhado"></pre>
+                <a id="botao-carta" href="#" target="_blank" class="btn btn-primary mt-2" style="display:none;">
+                    📄 Baixar Carta de Intimação
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/relatorio.js') }}"></script>
+{% endblock %}
